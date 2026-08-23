@@ -43,21 +43,88 @@ harbor.sourcefind.cn:5443/dcu/admin/base/custom@sha256:13ce550647063a7fe76e87fd1
 docker pull harbor.sourcefind.cn:5443/dcu/admin/base/custom@sha256:13ce550647063a7fe76e87fd173986175946e5046bd36980c4289c60a4bdd811
 ```
 
-## 2. 精确的上游模型输入
+## 2. 模型 / 权重下载
 
-本文所有公开测速使用以下已经公开的 HuggingFace checkpoint：
+本项目使用两套已经公开的 HuggingFace checkpoint：
 
 ```text
+Target（必需）
 repo:     Freaksterz/Qwen3.8-27B-SmoothQuant-W8A8-INT8
 revision: 417ede1e4524c8fdbb586ebdabc9cfc5d0760b3e
+
+DFlash2 Draft（仅 DFlash2 路线需要）
+repo:     z-lab/Qwen3.8-27B-DFlash2
+revision: 50307d4
 ```
 
-下载固定 revision：
+**所有运行配置都需要 Target 权重；只有启动配置明确启用 DFlash2 时，才需要额外下载 DFlash2 Draft。未启用 DFlash2 可直接跳过 Draft。**
+
+### 方式 A：夸克网盘整合权重包（推荐，最省事）
+
+已将当前实际使用的 **W8A8 Target + DFlash2 Draft** 整理为一个独立权重包，不包含 BF16 原版权重、旧实验权重、镜像或缓存。
+
+- 文件夹：`Qwen3.8-K100AI-Weights-20260823`
+- 夸克网盘：https://pan.quark.cn/s/eb79a87216ba?pwd=Rcxc
+- 提取码：`Rcxc`
+- 压缩包：`qwen38-k100ai-w8a8-dflash2-weights-20260823.tar.zst`
+- SHA256：`aa33b9d1ed1e31b1f5c3c6989a302299ecb957ff3f2768f233fdaab17f0073f5`
+
+下载后可直接解压：
+
+```bash
+tar --use-compress-program=unzstd -xf qwen38-k100ai-w8a8-dflash2-weights-20260823.tar.zst
+```
+
+包内已经包含运行所需的 Target、`model-mtp.safetensors`、tokenizer / config / chat template / preprocessing 配置，以及 DFlash2 Draft，不需要再额外下载 BF16 原版权重。
+
+### 方式 B：HuggingFace 国内镜像（群友实测可用）
+
+国内网络环境推荐使用 `hf-mirror.com`。以下命令已经有群友实际下载验证：
+
+```bash
+python3 -m pip install -U huggingface_hub
+
+export HF_ENDPOINT=https://hf-mirror.com
+export HF_HUB_DISABLE_XET=1
+
+hf download Freaksterz/Qwen3.8-27B-SmoothQuant-W8A8-INT8 \
+  --revision 417ede1 \
+  --local-dir /home/models/Qwen3.8-27B-SmoothQuant-W8A8-INT8
+
+hf download z-lab/Qwen3.8-27B-DFlash2 \
+  --revision 50307d4 \
+  --local-dir /home/models/Qwen3.8-27B-DFlash2
+```
+
+如果不使用 DFlash2，可以跳过第二条 `hf download`。
+
+### 方式 C：HuggingFace 官方直连
+
+网络可以直接访问 HuggingFace 时，不设置 `HF_ENDPOINT` 即可：
+
+```bash
+python3 -m pip install -U huggingface_hub
+unset HF_ENDPOINT
+
+hf download Freaksterz/Qwen3.8-27B-SmoothQuant-W8A8-INT8 \
+  --revision 417ede1 \
+  --local-dir /home/models/Qwen3.8-27B-SmoothQuant-W8A8-INT8
+
+hf download z-lab/Qwen3.8-27B-DFlash2 \
+  --revision 50307d4 \
+  --local-dir /home/models/Qwen3.8-27B-DFlash2
+```
+
+### 方式 D：使用本仓库下载脚本（仅 Target）
+
+仓库原有下载脚本会下载并固定 W8A8 Target revision：
 
 ```bash
 python3 -m pip install -r requirements.txt
 python3 scripts/download_model.py --model-dir "$HOME/models/Qwen3.8-27B-SmoothQuant-W8A8-INT8"
 ```
+
+### Target 权重校验
 
 快速校验 metadata：
 
