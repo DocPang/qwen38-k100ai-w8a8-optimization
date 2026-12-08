@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> **Notice: This repository targets a legacy model and is no longer actively updated.** For the latest **Qwen4-35B-A3B** native HIP kernels & SGLang optimization suite on Hygon K100AI (gfx928), please visit 👉 **[DocPang/k100ai-sglang-qwen4-35b](https://github.com/DocPang/k100ai-sglang-qwen4-35b)**.
+
 # Qwen3.8-27B W8A8 optimization for Hygon K100AI
 
 [中文](README.md) | [English (current)](README.en.md)
